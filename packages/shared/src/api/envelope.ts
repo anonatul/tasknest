@@ -8,7 +8,7 @@ export interface ApiSuccess<T = unknown> {
 
 export interface ApiFieldError {
   field: string;
-  code: string;
+  code: ApiErrorCode;
   message: string;
 }
 
@@ -17,6 +17,7 @@ export interface ApiFailure {
   message: string;
   code?: ApiErrorCode;
   errors?: ApiFieldError[];
+  requestId?: string;
 }
 
 export type ApiResponse<T = unknown> = ApiSuccess<T> | ApiFailure;

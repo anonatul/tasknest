@@ -1,29 +1,29 @@
-import { ApiErrorCode } from '@tasknest/shared';
 import { describe, expect, it } from 'vitest';
 
-import { HttpError } from '../../src/shared/utils/http-error';
+import { buildConfig } from '../../src/config';
 
-describe('HttpError', () => {
-  it('notFound() sets status 404 with the NOT_FOUND code', () => {
-    const error = HttpError.notFound();
-
-    expect(error).toBeInstanceOf(Error);
-    expect(error.statusCode).toBe(404);
-    expect(error.code).toBe(ApiErrorCode.NOT_FOUND);
+describe('buildConfig', () => {
+  it('applies defaults when env is empty', () => {
+    expect(buildConfig({})).toEqual({
+      NODE_ENV: 'development',
+      PORT: 3000,
+      LOG_LEVEL: 'info',
+    });
   });
 
-  it('internal() sets status 500 with the INTERNAL_ERROR code', () => {
-    const error = HttpError.internal();
-
-    expect(error.statusCode).toBe(500);
-    expect(error.code).toBe(ApiErrorCode.INTERNAL_ERROR);
+  it('coerces PORT from a string', () => {
+    expect(buildConfig({ PORT: '8080' }).PORT).toBe(8080);
   });
-});
 
-describe('ApiErrorCode enum', () => {
-  it('values round-trip regardless how the shared package backings them', () => {
-    expect(Object.values(ApiErrorCode)).toContain(ApiErrorCode.NOT_FOUND);
-    expect(ApiErrorCode.NOT_FOUND).toBe('NOT_FOUND');
-    expect(ApiErrorCode.INTERNAL_ERROR).toBe('INTERNAL_ERROR');
+  it('throws on an invalid PORT', () => {
+    expect(() => buildConfig({ PORT: 'not-a-number' })).toThrow();
+  });
+
+  it('throws on an invalid NODE_ENV', () => {
+    expect(() => buildConfig({ NODE_ENV: 'staging' })).toThrow();
+  });
+
+  it('accepts a valid LOG_LEVEL', () => {
+    expect(buildConfig({ LOG_LEVEL: 'debug' }).LOG_LEVEL).toBe('debug');
   });
 });

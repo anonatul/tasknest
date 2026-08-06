@@ -19,6 +19,11 @@ export function fail(
   code: ApiErrorCode,
   message: string,
   errors: ApiFieldError[] = [],
+  requestId?: string,
 ): void {
-  res.status(statusCode).json({ success: false, message, code, errors } satisfies ApiFailure);
+  const body: ApiFailure = { success: false, message, code, errors };
+  if (requestId !== undefined) {
+    body.requestId = requestId;
+  }
+  res.status(statusCode).json(body satisfies ApiFailure);
 }

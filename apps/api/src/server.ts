@@ -24,6 +24,7 @@ function shutdown(signal: NodeJS.Signals): void {
     logger.info('Server closed');
     process.exit(0);
   });
+  server.closeIdleConnections();
 }
 
 process.on('SIGINT', shutdown);

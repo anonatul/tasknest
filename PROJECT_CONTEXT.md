@@ -30,6 +30,8 @@ See `docs/TaskNest-PRD.md` for product, `docs/ARCHITECTURE.md` for system design
 | D8 | `users.role` | Postgres enum, no `roles` table (DATABASE.md D1). |
 | D9 | Status tracks (V1) | Teacher lifecycle `OPEN/CLOSED`; student self-track `NOT_STARTED/IN_PROGRESS/COMPLETED`. No submission in V1. |
 | D10 | Division | `Task.division_id` nullable = "all divisions". |
+| D11 | Shared package consumability | Source-first for the API. Before the mobile app starts (M15), either configure Metro workspace (`watchFolders`/`nodeModulesPaths`) or switch `@tasknest/shared` to a pre-built `dist` + dual `exports`. Deferred to M15 kickoff — flagged now because M2 adds Zod DTOs that make shared load-bearing. |
+| D12 | Health semantics | `GET /api/v1/health` = liveness. When the DB lands (M2), add a `db` status field and split `/ready` for orchestration probes. |
 
 ## Definitions of Done (per milestone)
 

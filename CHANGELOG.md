@@ -18,8 +18,17 @@ All notable changes to TaskNest are documented here. Format: [Keep a Changelog](
 ### Changed
 - (none)
 
+### Changed
+- `ApiFieldError.code` is now strongly typed as `ApiErrorCode` (RFC A2).
+- Error handler renders each error code through the canonical `ApiErrorCode` enum instead of string literals (A2).
+- Config boot refactored to a pure `buildConfig(env)` factory (A1) — `process.env` read at the entrypoint; covered by new unit tests.
+
 ### Fixed
 - Failure envelope always serializes `errors` array (API.md §1.1); adds top-level `code` for client dispatch on error type.
+- Every failure envelope and unhandled-error log now carries a `requestId` (A3); a dedicated early middleware guarantees an id even when the body parser fails before pino-http runs.
+- `/api/v1/health` responses are excluded from pino-http request logs (A4).
+- Graceful shutdown calls `server.closeIdleConnections()` before closing to drop keep-alive sockets (A5).
+- Documents D11 (shared/Metro consumability, deferred to M15) and D12 (health becomes readiness-aware when the DB lands in M2) in PROJECT_CONTEXT.md.
 
 ### Security
 - `helmet` security headers; `x-powered-by` disabled; no secrets in repo (`.env` gitignored); no CORS needed for native client (D6).
