@@ -48,3 +48,19 @@ All notable changes to TaskNest are documented here. Format: [Keep a Changelog](
 
 ### Fixed
 - `docs/DATABASE.md` supporting SQL referenced `is_current`, but the authoritative schema generates camelCase columns (`isCurrent`); the doc SQL now matches the migration exactly.
+
+## [Unreleased] — Milestone 3 (Auth foundation)
+
+### Added
+- **`POST /auth/login|refresh|logout|change-password`** + `GET /me`, per `API.md §4`.
+- **JWT access tokens** (HS256, 15 min default) carrying a `pwd` claim = epoch-second of `passwordChangedAt` at issue; a password change deterministically revokes every older token. Tokens stay opaque (no user data beyond standard claims).
+- **Refresh-token rotation with chain revocation**: raw tokens hashed (SHA-256) in `refresh_tokens`; reuse of a rotated/revoked key revokes the user's entire session chain (`INVALID_REFRESH_TOKEN`).
+- **Argon2id** password hashing (`shared/utils/password.ts`) — verified hash prefix in DB via unit test.
+- **Middleware**: `authenticate` (JWT → `req.user`, `DEACTIVATED` → 403, missing `passwordChangedAt` → 403 `PASSWORD_CHANGE_REQUIRED`, opened for `/auth/change-password` and `/auth/logout`), `requireRole` (RBAC), in-memory login rate limiter (per-IP 5/min + per-email 10/min → `429 RATE_LIMITED` with `Retry-After`), `validate` (zod body).
+- **Env contract**: `JWT_SECRET` (dev default, refused in production), access/refresh TTLs, rate-limit knobs; `DATABASE_URL`.
+- **Test harness**: vitest `globalSetup` migrates + truncates the DB; 18 auth integration tests (rotation, chain-revoke, deactivated, first-login, rate limit, token expiry) + argon2/refresh-token unit tests — CI `quality` job now runs with a Postgres service.
+- **Seed** now hashes real argon2 passwords (`SEED_USER_PASSWORD`, default `TaskNest#2026`) and stes `passwordChangedAt` so demo accounts log in immediately.
+
+### Changed
+- ESLint `ignores` now globs nested `dist` (the build output was being linted after `pnpm build`).
+- API doc 429 example code fixed to the canonical `RATE_LIMITED`.

@@ -158,7 +158,7 @@ Responses:
 - `403 PASSWORD_CHANGE_REQUIRED` when first-login reset pending.
 - `403 ACCOUNT_DEACTIVATED` when status is `DEACTIVATED`.
 - `401 INVALID_CREDENTIALS` for bad email/password.
-- `429 TOO_MANY_REQUESTS`.
+- `429 RATE_LIMITED`.
 
 ### POST `/auth/refresh`
 Body: `{ "refreshToken": "…" }`. Validates hash in `refresh_tokens`, not expired, not revoked; **rotates** (revokes old, issues new pair).

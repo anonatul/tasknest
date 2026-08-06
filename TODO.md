@@ -6,7 +6,7 @@ Status: `✅ done` · `⬜ pending` · `▶ in progress`
 |---|---|---|
 | M1 | Foundation & monorepo (tooling, CI, Docker Postgres, API spine + `/health`) | ✅ done |
 | M2 | PostgreSQL schema + seed (Prisma, migrations, enums, partial index) | ✅ done |
-| M3 | Auth foundation (JWT, RBAC middleware, argon2, rate limits) | ⬜ |
+| M3 | Auth foundation (JWT, RBAC middleware, argon2, rate limits) | ✅ done |
 | M4 | Identity: users/students/teachers, admin management, audit | ⬜ |
 | M5 | Academic master data + scope engine (programs, semesters, sessions, enrollments) | ⬜ |
 | M6 | Bulk student import (CSV) | ⬜ |

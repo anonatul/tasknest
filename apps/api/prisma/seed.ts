@@ -1,14 +1,17 @@
 import 'dotenv/config';
 
+import argon2 from 'argon2';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// Placeholder until M3 introduces argon2; login on seeded accounts is
-// unavailable until the hash is produced by the auth module.
-const PLACEHOLDER_HASH = 'argon2-placeholder-replaced-in-m3';
+// Demo credentials for local development; override the password at seed time
+// with SEED_USER_PASSWORD. Never reuse in production.
+const seededPassword = process.env.SEED_USER_PASSWORD ?? 'TaskNest#2026';
 
 async function main(): Promise<void> {
+  const hash = await argon2.hash(seededPassword, { type: argon2.argon2id });
+
   const department = await prisma.department.upsert({
     where: { code: 'CA' },
     update: {},
@@ -94,9 +97,10 @@ async function main(): Promise<void> {
     update: {},
     create: {
       email: 'admin@tasknest.local',
-      passwordHash: PLACEHOLDER_HASH,
+      passwordHash: hash,
       fullName: 'System Administrator',
       role: 'ADMIN',
+      passwordChangedAt: new Date(),
     },
   });
 
@@ -105,8 +109,9 @@ async function main(): Promise<void> {
     update: {},
     create: {
       email: 'teacher@tasknest.local',
-      passwordHash: PLACEHOLDER_HASH,
+      passwordHash: hash,
       fullName: 'Ramesh Kumar',
+      passwordChangedAt: new Date(),
       role: 'TEACHER',
     },
   });
@@ -122,8 +127,9 @@ async function main(): Promise<void> {
     update: {},
     create: {
       email: 'student@tasknest.local',
-      passwordHash: PLACEHOLDER_HASH,
+      passwordHash: hash,
       fullName: 'Priya Sharma',
+      passwordChangedAt: new Date(),
       role: 'STUDENT',
     },
   });
@@ -180,6 +186,7 @@ async function main(): Promise<void> {
     `  users:      ${admin.email} (ADMIN), ${teacherUser.email} (TEACHER), ${studentUser.email} (STUDENT)`,
   );
   console.log(`  subject:    ${dataStructures.code} ${dataStructures.name}`);
+  console.log(`  demo login: password=${seededPassword} (set SEED_USER_PASSWORD to override)`);
 }
 
 main()
