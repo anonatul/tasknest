@@ -2,6 +2,33 @@
 
 All notable changes to TaskNest are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioned per milestone.
 
+## [Unreleased] — Milestones 5, 7, 15 (parallel wave)
+
+Delivered as a parallel workstream wave: three agents worked in dedicated local clones on per-milestone branches (M5, M7, M15), integrated sequentially on `main` (process ADR D16).
+
+### Added — Milestone 5 (Academic master data & scope engine)
+- Admin CRUD under `/api/v1/admin`: programs (+ nested `/:id/semesters`), semesters (+ `/:id/divisions`), divisions (+ assignments), academic sessions (list/create/patch + `/:id/activate` rollover), subjects (+ `/:id/teachers`), teacher↔subject assignments, enrollments (paginated list/create/patch). All ADMIN-gated, audit-logged, conflict → 409.
+- "Single current session" enforced by the API (setting `isCurrent=true` while another is current → 409) plus the existing DB partial unique index.
+- Scope engine `apps/api/src/shared/prisma/extensions.ts`: `scopeOf(studentId)` — exact in-scope task ids (division match, division-null breadth, historical-session exclusion, per-enrollment pairing) and `teacherAssignedToSubject()`.
+- Shared contracts in `packages/shared/src/api/master-data.ts`.
+
+### Added — Milestone 7 (Task management)
+- `/api/v1/tasks`: role-scoped `GET /tasks` (teacher: authored-only + per-task submission counts; student: in-scope OPEN tasks, paginated, with `myStatus`), `POST` publish, `GET /tasks/:id`, owner-only `PATCH`/`DELETE`/`POST :id/close`, student `POST :id/status`, owner `GET :id/progress` (matrix of real states vs derived NOT_STARTED).
+- Publish guards: `dueAt` must be in the future (400), teacher must be assigned to the subject in the current session (403 INVALID_SCOPE), division ⊆ subject's semester (400 INVALID_SCOPE).
+- Student status lazy-upserts `TaskState`; COMPLETED is not downgraded (409 CONFLICT); closed tasks rejected (403); all five actions audit-logged via a module-local writer (ADR D14).
+- Shared contracts in `packages/shared/src/api/tasks.ts`.
+
+### Added — Milestone 15 (Mobile foundation)
+- `apps/mobile` — Expo SDK 57 (Expo Router, RN 0.86, TypeScript strict, react-native-paper, TanStack Query, SecureStore).
+- Dark-first MD3 design tokens + theme provider; `(auth)/(app)` SecureStore gate + role-aware tab bar.
+- API layer built on `@tasknest/shared` (base path + envelope + zod-validated login), Bearer interceptor, single-flight `/auth/refresh` with logout fallback; 0 `any` in mobile code.
+- Runbook in `apps/mobile/README.md`; NativeWind/EAS (ADR D15) deferred.
+
+### Changed
+- Root `pnpm test` → `pnpm -r --if-present test` (mobile has no tests yet).
+- Full API suite now run against an isolated `tasknest_ci` database to protect the dev DB; integration files already sequential.
+- ADRs D13–D16 appended.
+
 ## [Unreleased] — Milestone 1 (Foundation)
 
 ### Added

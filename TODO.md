@@ -8,9 +8,9 @@ Status: `✅ done` · `⬜ pending` · `▶ in progress`
 | M2 | PostgreSQL schema + seed (Prisma, migrations, enums, partial index) | ✅ done |
 | M3 | Auth foundation (JWT, RBAC middleware, argon2, rate limits) | ✅ done |
 | M4 | Identity: users/students/teachers, admin management, audit | ✅ done |
-| M5 | Academic master data + scope engine (programs, semesters, sessions, enrollments) | ⬜ |
+| M5 | Academic master data + scope engine (programs, semesters, sessions, enrollments) | ✅ done |
 | M6 | Bulk student import (CSV) | ⬜ |
-| M7 | Task management (teacher publish + student state + progress) | ⬜ |
+| M7 | Task management (teacher publish + student state + progress) | ✅ done |
 | M8 | Student task surface (list, filters, search, pagination) | ⬜ |
 | M9 | Dashboard & calendar (aggregation) | ⬜ |
 | M10 | Attachments & file storage (Cloudinary) | ⬜ |
@@ -18,7 +18,7 @@ Status: `✅ done` · `⬜ pending` · `▶ in progress`
 | M12 | Reminder scheduler (worker) | ⬜ |
 | M13 | Announcements | ⬜ |
 | M14 | Admin analytics | ⬜ |
-| M15 | Mobile foundation (Expo shell, theme, API layer) | ⬜ |
+| M15 | Mobile foundation (Expo shell, theme, API layer) | ✅ done |
 | M16 | Mobile auth & onboarding | ⬜ |
 | M17 | Mobile student surface (tasks, dashboard, calendar) | ⬜ |
 | M18 | Mobile teacher surface (publish, attach, progress) | ⬜ |

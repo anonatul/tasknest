@@ -13,7 +13,7 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "db:up": "bash scripts/dev-db.sh",
     "db:down": "docker compose down",

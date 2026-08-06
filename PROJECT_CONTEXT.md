@@ -32,6 +32,10 @@ See `docs/TaskNest-PRD.md` for product, `docs/ARCHITECTURE.md` for system design
 | D10 | Division | `Task.division_id` nullable = "all divisions". |
 | D11 | Shared package consumability | Source-first for the API. Before the mobile app starts (M15), either configure Metro workspace (`watchFolders`/`nodeModulesPaths`) or switch `@tasknest/shared` to a pre-built `dist` + dual `exports`. Deferred to M15 kickoff — flagged now because M2 adds Zod DTOs that make shared load-bearing. |
 | D12 | Health semantics | `GET /api/v1/health` = liveness. When the DB lands (M2), add a `db` status field and split `/ready` for orchestration probes. |
+| D13 | Master-data pagination | Academic admin lists use `page`/`limit` (API.md §10) — unlike M4's `page`/`pageSize`. Consistent going forward: single resource list shape = `{ items, total, page, pageSize? }`. |
+| D14 | Task audit actions | Shared `writeAudit`'s action union can't express task-domain actions (STATUS/CLOSE). M7 uses a module-local writer (`tasks/tasks.audit.ts`) with an identical row shape. Consolidate into `shared/audit.ts` when the union grows (M11). |
+| D15 | M15 required changes | Mobile foundation avoided suite-required changes: D11 resolved via Metro workspace resolution of `@tasknest/shared` (source); NativeWind/ tailwind deferred (Paper + design tokens only, per MOBILE.md fallback); EAS/APK deferred to M20. |
+| D16 | Multi-workstream integration | Parallel milestone agents work in dedicated local clones on per-milestone branches; shared surface (`shared/index.ts` contract registration, route mounts, DB, docs) is owned by the integrator, who merges branches sequentially, resolves `routes.ts` conflates, and runs the full suite against an isolated `tasknest_ci` database. |
 
 ## Definitions of Done (per milestone)
 
