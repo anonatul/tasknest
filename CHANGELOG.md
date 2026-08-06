@@ -49,6 +49,24 @@ All notable changes to TaskNest are documented here. Format: [Keep a Changelog](
 ### Fixed
 - `docs/DATABASE.md` supporting SQL referenced `is_current`, but the authoritative schema generates camelCase columns (`isCurrent`); the doc SQL now matches the migration exactly.
 
+## [Unreleased] — Milestone 4 (Identity & admin user management)
+
+### Added
+- **`GET /api/v1/admin/users`** admin user directory: pagination (`page`/`pageSize`, defaults 1/20) + filters (`role`, `status`, case-insensitive `search` on email/fullName), returns `PagedResult<UserSummary>`.
+- **`POST /api/v1/admin/users/students`**: creates STUDENT + profile + active enrollment. Guards: 409 `DUPLICATE_ENTRY` email / registration number; 403 `INVALID_SCOPE` when the semester doesn't belong to the program or the division doesn't belong to the semester; 404 missing session. First-login change is forced (`passwordChangedAt = null`).
+- **`POST /api/v1/admin/users/teachers`**: creates TEACHER + profile + `TeacherSubject` rows linked to the current session (duplicates skipped); 409 on duplicate staff code.
+- **`PATCH /api/v1/admin/users/:id/status`**: activate/deactivate. Cannot deactivate yourself (403) and cannot deactivate the last active ADMIN (409 `CONFLICT`).
+- **`POST /api/v1/admin/users/:id/reset-password`**: argon2 new hash, forces change on next login, revokes the entire refresh-token chain.
+- **Audit trail** (`src/shared/audit.ts`): rows written for user/enrollment creates, activate/deactivate, and password resets (`CREATE`/`ACTIVATE`/`DEACTIVATE`/`RESET_PASSWORD`) with actor + entity IDs.
+- **Shared contracts**: `UserSummary` / `PagedResult` in `@tasknest/shared/src/api/admin.ts`.
+- **Tests**: 18 admin integration tests incl. scope validation, last-ADMIN and self-guards (service level), audit rows; vitest now runs test **files** sequentially (`fileParallelism: false` + `pool: 'forks'`) since multiple DB-touching suites share the Postgres instance.
+
+### Changed
+- `routes.ts` mounts `/admin` behind `authenticate` + `requireRole('ADMIN')`; users router lives at `/admin/users`.
+
+### Fixed
+- Admin test helper `seedAcademic()` now creates the owning `department` first; beforeEach truncation covers the newly added `department` table.
+
 ## [Unreleased] — Milestone 3 (Auth foundation)
 
 ### Added

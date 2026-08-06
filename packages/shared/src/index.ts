@@ -3,3 +3,4 @@ export * from './api/errors';
 export * from './api/constants';
 export * from './api/enums';
 export * from './api/auth';
+export * from './api/admin';
