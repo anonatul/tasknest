@@ -5,6 +5,14 @@ import { authRouter } from './modules/auth/auth.routes';
 import { healthRouter } from './modules/health/health.routes';
 import { meRouter } from './modules/me/me.routes';
 import { usersRouter } from './modules/users/users.routes';
+import { tasksRouter } from './modules/tasks/tasks.routes';
+import { sessionsRouter } from './modules/academic/sessions.routes';
+import { divisionsRouter } from './modules/divisions/divisions.routes';
+import { enrollmentsRouter } from './modules/enrollments/enrollments.routes';
+import { programsRouter } from './modules/programs/programs.routes';
+import { semestersRouter } from './modules/semesters/semesters.routes';
+import { subjectsRouter } from './modules/subjects/subjects.routes';
+import { teacherSubjectsRouter } from './modules/teacher-subjects/teacher-subjects.routes';
 
 export const v1Router = Router();
 
@@ -20,14 +28,6 @@ v1Router.use('/admin', authenticate(), requireRole('ADMIN'), usersRouter);
 
 // ── M5: Admin — academic master data (docs/API.md §10) ─────────────────────
 // Appended block: do not reorder or edit anything above.
-import { sessionsRouter } from './modules/academic/sessions.routes';
-import { divisionsRouter } from './modules/divisions/divisions.routes';
-import { enrollmentsRouter } from './modules/enrollments/enrollments.routes';
-import { programsRouter } from './modules/programs/programs.routes';
-import { semestersRouter } from './modules/semesters/semesters.routes';
-import { subjectsRouter } from './modules/subjects/subjects.routes';
-import { teacherSubjectsRouter } from './modules/teacher-subjects/teacher-subjects.routes';
-
 const adminMasterDataBase = '/admin';
 v1Router.use(adminMasterDataBase, authenticate(), requireRole('ADMIN'), programsRouter);
 v1Router.use(adminMasterDataBase, authenticate(), requireRole('ADMIN'), semestersRouter);
@@ -36,3 +36,6 @@ v1Router.use(adminMasterDataBase, authenticate(), requireRole('ADMIN'), sessions
 v1Router.use(adminMasterDataBase, authenticate(), requireRole('ADMIN'), subjectsRouter);
 v1Router.use(adminMasterDataBase, authenticate(), requireRole('ADMIN'), teacherSubjectsRouter);
 v1Router.use(adminMasterDataBase, authenticate(), requireRole('ADMIN'), enrollmentsRouter);
+
+// M7 — task management (teacher publish + student state).
+v1Router.use('/tasks', tasksRouter);
