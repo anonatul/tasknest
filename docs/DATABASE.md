@@ -436,10 +436,12 @@ model AuditLog {
 ### Supporting migration SQL (non-Prisma-backed)
 
 ```sql
--- Postgres enums won't care; add the "only one current session" guard:
+-- Postgres enums won't care; add the "only one current session" guard.
+-- Column is camelCase because the authoritative Prisma schema does not
+-- apply per-field @map (tables only). Keep in sync with the migration.
 CREATE UNIQUE INDEX uq_academic_sessions_one_current
-  ON academic_sessions (is_current)
-  WHERE is_current = true;
+  ON academic_sessions ("isCurrent")
+  WHERE "isCurrent" = true;
 
 -- Optional: text search over task titles (enabled by pg_trgm)
 CREATE INDEX trgm_tasks_title ON tasks USING gin (title gin_trgm_ops);

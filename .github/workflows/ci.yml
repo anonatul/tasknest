@@ -44,3 +44,40 @@ jobs:
           exit 1
       - run: docker compose exec -T postgres pg_isready -U tasknest
       - run: docker compose down -v
+
+  migrate-deploy:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tasknest
+          POSTGRES_PASSWORD: tasknest
+          POSTGRES_DB: tasknest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tasknest"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations (fresh DB)
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://tasknest:tasknest@localhost:5432/tasknest
+        run: pnpm db:deploy
+      - name: Verify schema is in sync
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://tasknest:tasknest@localhost:5432/tasknest
+        run: pnpm db:check

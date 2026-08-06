@@ -1,0 +1,394 @@
+// TaskNest V1 — authoritative schema (docs/DATABASE.md)
+// Postgres 16, Prisma ORM, fully normalized.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── ENUMS ───────────────────────────
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  DEACTIVATED
+}
+
+enum TaskType {
+  ASSIGNMENT
+  TUTORIAL
+  PRESENTATION
+  PRACTICAL
+  LAB_WORK
+  FORMATIVE_ASSESSMENT
+  TERM_WORK
+  PROJECT
+  VIVA
+  OTHER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// Teacher-owned task lifecycle (Open ↔ Closed).
+enum TaskStatus {
+  OPEN
+  CLOSED
+}
+
+// Student-facing progress track (V1: no submission, see ARCHITECTURE.md).
+enum StudentTaskStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  DEADLINE_UPDATED
+  ANNOUNCEMENT
+  REMINDER
+}
+
+enum Platform {
+  ANDROID
+  IOS
+}
+
+// ─────────────────────────── ACADEMIC STRUCTURE ───────────────────────────
+
+model Department {
+  id        String    @id @default(cuid())
+  name      String
+  code      String    @unique
+  programs  Program[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("departments")
+}
+
+model Program {
+  id           String     @id @default(cuid())
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  name         String
+  code         String     @unique
+  semesters    Semester[]
+  enrollments  Enrollment[]
+  subjects     Subject[]
+  createdAt    DateTime   @default(now())
+
+  @@index([departmentId])
+  @@map("programs")
+}
+
+model Semester {
+  id          String     @id @default(cuid())
+  programId   String
+  program     Program    @relation(fields: [programId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  number      Int
+  divisions   Division[]
+  enrollments Enrollment[]
+  subjects    Subject[]
+  createdAt   DateTime   @default(now())
+
+  @@unique([programId, number])
+  @@map("semesters")
+}
+
+model Division {
+  id            String          @id @default(cuid())
+  semesterId    String
+  semester      Semester        @relation(fields: [semesterId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  label         String
+  enrollments   Enrollment[]
+  tasks         Task[]
+  announcements Announcement[]
+  createdAt     DateTime        @default(now())
+
+  @@unique([semesterId, label])
+  @@map("divisions")
+}
+
+model AcademicSession {
+  id         String   @id @default(cuid())
+  name       String
+  startDate  DateTime @db.Timestamptz(6)
+  endDate    DateTime @db.Timestamptz(6)
+  isCurrent  Boolean  @default(false)
+  // Partial unique index: only one row may have is_current = true.
+  // Prisma cannot express partial indexes — enforced by raw SQL in the migration.
+  enrollments     Enrollment[]
+  teacherSubjects TeacherSubject[]
+  tasks           Task[]
+  announcements   Announcement[]
+  createdAt       DateTime @default(now())
+
+  @@index([startDate])
+  @@index([isCurrent])
+  @@map("academic_sessions")
+}
+
+// ─────────────────────────── IDENTITY ───────────────────────────
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  passwordHash      String
+  fullName          String
+  role              Role
+  status            UserStatus @default(ACTIVE)
+  passwordChangedAt DateTime?
+  lastLoginAt       DateTime?
+  student           Student?
+  teacher           Teacher?
+  deviceTokens      DeviceToken[]
+  refreshTokens     RefreshToken[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([role, status])
+  @@map("users")
+}
+
+model Student {
+  userId             String    @id
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  registrationNumber String    @unique
+  enrollments        Enrollment[]
+  taskStates         TaskState[]
+  createdAt          DateTime  @default(now())
+
+  @@map("students")
+}
+
+model Teacher {
+  userId         String          @id
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  staffCode      String?         @unique
+  teacherSubjects TeacherSubject[]
+  tasks          Task[]
+  announcements  Announcement[]
+  createdAt      DateTime        @default(now())
+
+  @@map("teachers")
+}
+
+model Enrollment {
+  id         String          @id @default(cuid())
+  studentId  String
+  programId  String
+  semesterId String
+  sessionId  String
+  divisionId String?
+  isActive   Boolean         @default(true)
+  student    Student         @relation(fields: [studentId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  program    Program         @relation(fields: [programId],   references: [id],    onDelete: Restrict, onUpdate: Cascade)
+  semester   Semester        @relation(fields: [semesterId],  references: [id],    onDelete: Restrict, onUpdate: Cascade)
+  division   Division?       @relation(fields: [divisionId],  references: [id],    onDelete: Restrict, onUpdate: Cascade)
+  session    AcademicSession @relation(fields: [sessionId],   references: [id],    onDelete: Restrict, onUpdate: Cascade)
+  createdAt  DateTime        @default(now())
+
+  @@unique([studentId, sessionId])
+  @@index([programId, semesterId, divisionId, sessionId])
+  @@index([semesterId, isActive])
+  @@map("enrollments")
+}
+
+// ─────────────────────────── ACADEMIC COURSE STRUCTURE ───────────────────────────
+
+model Subject {
+  id              String           @id @default(cuid())
+  name            String
+  code            String
+  programId       String
+  semesterId      String
+  program         Program          @relation(fields: [programId],  references: [id], onDelete: Restrict, onUpdate: Cascade)
+  semester        Semester         @relation(fields: [semesterId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  teacherSubjects TeacherSubject[]
+  tasks           Task[]
+  announcements   Announcement[]
+  createdAt       DateTime         @default(now())
+
+  @@unique([programId, semesterId, code])
+  @@index([programId, semesterId])
+  @@map("subjects")
+}
+
+model TeacherSubject {
+  id        String          @id @default(cuid())
+  teacherId String
+  subjectId String
+  sessionId String
+  teacher   Teacher         @relation(fields: [teacherId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  subject   Subject         @relation(fields: [subjectId], references: [id],     onDelete: Cascade, onUpdate: Cascade)
+  session   AcademicSession @relation(fields: [sessionId], references: [id],     onDelete: Restrict, onUpdate: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@unique([teacherId, subjectId, sessionId])
+  @@index([subjectId, sessionId])
+  @@index([teacherId, sessionId])
+  @@map("teacher_subjects")
+}
+
+// ─────────────────────────── TASKS ───────────────────────────
+
+model Task {
+  id          String                 @id @default(cuid())
+  subjectId   String
+  teacherId   String
+  sessionId   String
+  title       String
+  description String
+  type        TaskType
+  priority    Priority               @default(MEDIUM)
+  dueAt       DateTime               @db.Timestamptz(6)
+  divisionId  String?
+  status      TaskStatus             @default(OPEN)
+  subject     Subject                @relation(fields: [subjectId], references: [id],     onDelete: Restrict, onUpdate: Cascade)
+  teacher     Teacher                @relation(fields: [teacherId], references: [userId], onDelete: Restrict, onUpdate: Cascade)
+  session     AcademicSession        @relation(fields: [sessionId], references: [id],     onDelete: Restrict, onUpdate: Cascade)
+  division    Division?              @relation(fields: [divisionId], references: [id],    onDelete: SetNull,   onUpdate: Restrict)
+  attachments TaskAttachment[]
+  states      TaskState[]
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  @@index([subjectId, sessionId])
+  @@index([sessionId, status])
+  @@index([dueAt])
+  @@index([teacherId, sessionId])
+  @@index([type])
+  @@map("tasks")
+}
+
+model TaskAttachment {
+  id                 String @id @default(cuid())
+  taskId             String
+  cloudinaryPublicId String
+  url                String
+  mimeType           String
+  sizeBytes          Int
+  task               Task   @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt          DateTime @default(now())
+
+  @@index([taskId])
+  @@map("task_attachments")
+}
+
+model TaskState {
+  id        String            @id @default(cuid())
+  taskId    String
+  studentId String
+  status    StudentTaskStatus @default(NOT_STARTED)
+  task      Task              @relation(fields: [taskId],    references: [id],      onDelete: Cascade, onUpdate: Cascade)
+  student   Student           @relation(fields: [studentId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  updatedAt DateTime          @updatedAt
+
+  @@unique([taskId, studentId])
+  @@index([studentId, status])
+  @@map("task_states")
+}
+
+// ─────────────────────────── ANNOUNCEMENTS ───────────────────────────
+
+model Announcement {
+  id         String          @id @default(cuid())
+  teacherId  String
+  subjectId  String?
+  sessionId  String
+  divisionId String?
+  title      String
+  body       String
+  teacher    Teacher         @relation(fields: [teacherId], references: [userId], onDelete: Restrict, onUpdate: Cascade)
+  subject    Subject?        @relation(fields: [subjectId], references: [id],     onDelete: SetNull,   onUpdate: Restrict)
+  session    AcademicSession @relation(fields: [sessionId], references: [id],     onDelete: Restrict, onUpdate: Cascade)
+  division   Division?       @relation(fields: [divisionId], references: [id],    onDelete: SetNull,   onUpdate: Restrict)
+  createdAt  DateTime        @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([teacherId, createdAt])
+  @@map("announcements")
+}
+
+// ─────────────────────────── NOTIFICATIONS / DEVICES ───────────────────────────
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  type       NotificationType
+  title      String
+  body       String?
+  entityType String?
+  entityId   String?
+  isRead     Boolean          @default(false)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt  DateTime         @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+  @@map("notifications")
+}
+
+model DeviceToken {
+  id         String   @id @default(cuid())
+  userId     String
+  fcmToken   String   @unique
+  platform   Platform
+  lastSeenAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@map("device_tokens")
+}
+
+model RefreshToken {
+  id         String   @id @default(cuid())
+  userId     String
+  tokenHash  String   @unique
+  expiresAt  DateTime @db.Timestamptz(6)
+  revokedAt  DateTime?
+  deviceInfo String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ─────────────────────────── AUDIT ───────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  module     String
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([module, createdAt])
+  @@map("audit_logs")
+}

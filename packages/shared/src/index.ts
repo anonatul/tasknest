@@ -1,3 +1,4 @@
 export * from './api/envelope';
 export * from './api/errors';
 export * from './api/constants';
+export * from './api/enums';

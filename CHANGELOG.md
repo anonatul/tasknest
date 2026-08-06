@@ -32,3 +32,19 @@ All notable changes to TaskNest are documented here. Format: [Keep a Changelog](
 
 ### Security
 - `helmet` security headers; `x-powered-by` disabled; no secrets in repo (`.env` gitignored); no CORS needed for native client (D6).
+
+## [Unreleased] — Milestone 2 (PostgreSQL schema & seed)
+
+### Added
+- **Prisma 6** in `@tasknest/api`: `prisma/schema.prisma` is the authoritative V1 schema — 15 tables + 8 enums, CUID PKs, table names exactly per `docs/DATABASE.md`.
+- **Baseline migration** `20260806193226_init` applied cleanly to a fresh DB; includes raw SQL partial unique index `uq_academic_sessions_one_current` (D2, single current session) and commented-out `pg_trgm` task-title index for M8.
+- **Seed** (`prisma/seed.ts`, idempotent): 1 ADMIN + 1 department + MCA(4 sem)/BCA(6 sem) programs + divisions + current session `2026-27` + subject `DS2001 Data Structures` + teacher/student/enrollment/teacher-subject links. Seeded logins use a placeholder hash until M3 (argon2).
+- **`packages/shared`** canonical enums (`Role`, `UserStatus`, `TaskType`, `Priority`, `TaskStatus`, `StudentTaskStatus`, `NotificationType`, `Platform`) with guards, mirroring the DB enums.
+- **Ops scripts**: `db:migrate`/`db:deploy`/`db:check`/`db:seed`/`prisma:generate`; `scripts/migrate-deploy.sh`; README quickstart covers migrate + seed.
+- **CI `migrate-deploy` job**: fresh Postgres 16 service → `prisma migrate deploy` + `prisma migrate status` (non-interactive), mirroring prod deploy.
+
+### Changed
+- `apps/api/.env.example` gains `DATABASE_URL`; tsconfig now typechecks `prisma/`.
+
+### Fixed
+- `docs/DATABASE.md` supporting SQL referenced `is_current`, but the authoritative schema generates camelCase columns (`isCurrent`); the doc SQL now matches the migration exactly.

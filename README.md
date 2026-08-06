@@ -20,6 +20,10 @@ pnpm db:up
 # Copy environment variables
 cp apps/api/.env.example apps/api/.env
 
+# Apply migrations and seed demo data (admin/teacher/student accounts)
+pnpm --filter @tasknest/api db:migrate
+pnpm --filter @tasknest/api db:seed
+
 # Run the API dev server
 pnpm dev
 ```
@@ -39,6 +43,9 @@ curl http://localhost:3000/api/v1/health
 - `pnpm test` - run all tests
 - `pnpm build` - build all packages
 - `pnpm format` - format the entire repo with Prettier
+- `pnpm --filter @tasknest/api db:deploy` - apply migrations without interaction (CI/deploy)
+- `pnpm --filter @tasknest/api db:seed` - seed demo data
+- `bash scripts/migrate-deploy.sh` - migrations + client regen for a deploy
 
 ## Monorepo Layout
 
