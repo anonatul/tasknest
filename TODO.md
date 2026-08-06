@@ -1,0 +1,28 @@
+# TaskNest — TODO / Milestone Tracker
+
+Status: `✅ done` · `⬜ pending` · `▶ in progress`
+
+| Milestone | Title | Status |
+|---|---|---|
+| M1 | Foundation & monorepo (tooling, CI, Docker Postgres, API spine + `/health`) | ✅ done |
+| M2 | PostgreSQL schema + seed (Prisma, migrations, enums, partial index) | ⬜ |
+| M3 | Auth foundation (JWT, RBAC middleware, argon2, rate limits) | ⬜ |
+| M4 | Identity: users/students/teachers, admin management, audit | ⬜ |
+| M5 | Academic master data + scope engine (programs, semesters, sessions, enrollments) | ⬜ |
+| M6 | Bulk student import (CSV) | ⬜ |
+| M7 | Task management (teacher publish + student state + progress) | ⬜ |
+| M8 | Student task surface (list, filters, search, pagination) | ⬜ |
+| M9 | Dashboard & calendar (aggregation) | ⬜ |
+| M10 | Attachments & file storage (Cloudinary) | ⬜ |
+| M11 | Notifications: feed, fan-out, devices, FCM | ⬜ |
+| M12 | Reminder scheduler (worker) | ⬜ |
+| M13 | Announcements | ⬜ |
+| M14 | Admin analytics | ⬜ |
+| M15 | Mobile foundation (Expo shell, theme, API layer) | ⬜ |
+| M16 | Mobile auth & onboarding | ⬜ |
+| M17 | Mobile student surface (tasks, dashboard, calendar) | ⬜ |
+| M18 | Mobile teacher surface (publish, attach, progress) | ⬜ |
+| M19 | Mobile notifications & push | ⬜ |
+| M20 | Hardening & production deploy | ⬜ |
+
+See `docs/ROADMAP.md` for acceptance criteria per milestone; `docs/CHANGELOG.md` for per-milestone changelog.

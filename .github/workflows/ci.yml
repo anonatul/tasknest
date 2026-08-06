@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+
+  postgres-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d postgres
+      - name: Wait for PostgreSQL to become healthy
+        shell: bash
+        run: |
+          for _ in $(seq 1 18); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' tasknest-postgres 2>/dev/null || echo 'unhealthy')"
+            if [[ "$status" == "healthy" ]]; then
+              echo "PostgreSQL is healthy."
+              exit 0
+            fi
+            echo "Waiting for PostgreSQL (status: $status)..."
+            sleep 5
+          done
+          echo "PostgreSQL did not become healthy within 90 seconds." >&2
+          exit 1
+      - run: docker compose exec -T postgres pg_isready -U tasknest
+      - run: docker compose down -v
