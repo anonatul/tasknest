@@ -2,6 +2,32 @@
 
 All notable changes to TaskNest are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioned per milestone.
 
+## [Unreleased] — Milestones 9, 13, 10 (parallel wave 3)
+
+Three parallel workstream agents (M9, M13, M10) in dedicated clones/branches, integrated sequentially (process ADR D16), with cross-cutting seams (attachment purge) wired at integration.
+
+### Added — Milestone 9 (Student dashboard & calendar)
+- `GET /dashboard` (STUDENT) → `DashboardSummary { pending, dueToday, overdue, upcoming, unread, latestAnnouncement }`, computed from in-scope OPEN tasks only (reuses M5 `scopeOf`); fixed 7 queries, no N+1.
+- `GET /calendar?year=&month=` (STUDENT) → `CalendarItem[]` for in-scope OPEN tasks in the month (bounds-inclusive); invalid year/month → 400.
+- Contracts in `packages/shared/src/api/dashboard.ts`; the dashboard digest is `LatestAnnouncementSummary` (distinct from full `AnnouncementSummary`).
+
+### Added — Milestone 13 (Announcements)
+- `POST /announcements` (TEACHER) creates broadcast or subject-scoped announcements (assigns to subject-in-current-session or broadcasts when holding the assignment; tuple not in-session → 400/403).
+- `GET /announcements` — students get their active enrollment's feed (unread badge), teachers authored-only, admins all.
+- Fan-out via own `announcements.fanout.ts` (synchronous, idempotent via entity pre-check, `NotificationType.ANNOUNCEMENT`).
+- Contracts in `packages/shared/src/api/announcements.ts`.
+
+### Added — Milestone 10 (Attachments)
+- Storage layer `shared/storage/cloud.ts`: `CloudStorage` interface + `createStorage()` factory (`LocalTestStorage` writing to `os.tmpdir()` by default; `CloudinaryStorage` automatic when `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` are set).
+- Validation `shared/validation/mime.ts`: PDF/PNG/JPEG/DOCX/PPTX, magic-byte check → 415, unsupported → 400, >20 MB → 413.
+- `POST/GET /tasks/:id/attachments`, `DELETE /tasks/:id/attachments/:id`; multer in-memory (≤5 files / ≤5 per task), ADMIN on task create, TEACHER on create/list; audit CREATE/DELETE.
+- `attachmentsService.purgeTaskAttachments(taskId)` seam — **wired** into task hard-delete `remove()` during integration so attachment records/cleanup cascade.
+
+### Changed
+- Dashboard digest renamed `AnnouncementSummary` → `LatestAnnouncementSummary` to resolve a shared-barrel type collision with M13.
+- Fixed cross-file DB-cleanup ordering in the legacy `auth`/`admin-users` suites (delete task dependents before `subject`/`user`), removing nondeterministic whole-file FK failures.
+- ADRs D20–D23 appended.
+
 ## [Unreleased] — Milestones 6, 8, 11 (parallel wave 2)
 
 Three parallel workstream agents (M6, M8, M11) in dedicated clones/branches, integrated sequentially (process ADR D16).

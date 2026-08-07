@@ -39,6 +39,10 @@ See `docs/TaskNest-PRD.md` for product, `docs/ARCHITECTURE.md` for system design
 | D17 | Task fan-out seam | Cross-module fan-out to in-scope students is a published seam (`shared/queues/notifier.ts`) wired into `tasks.service.ts` by the integrator (fire-and-forget with error logging so a notifier failure never fails publish). |
 | D18 | FCM deployment | No Firebase creds in repo. `createFcmTransport(env)` returns a `NoopFcmTransport` until `FCM_SERVICE_ACCOUNT` + `FCM_PROJECT_ID` are set; the real transport (admin SDK via computed dynamic import) ships behind the interface and activates when credentialed. |
 | D19 | Import semantics | CSV student import uses email-or-registrationNumber **first-wins** idempotency, a single shared temporary argon2 hash (first-login change), and batch `createMany` for <5 s 2k-row throughput. |
+| D20 | Storage-on-demand | No third-party storage at rest. `createStorage(env)` returns `LocalTestStorage` (writes to `os.tmpdir()/tasknest-attachments`) by default and activates `CloudinaryStorage` only when `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` exist — mirroring the D18 credential-gated pattern. |
+| D21 | Attachment purge seam | Task hard-delete owns lifecycle: `attachmentsService.purgeTaskAttachments(taskId)` (storage destroy + DB row delete) is wired into `tasks.service.ts remove()` by the integrator so deleting a task can never orphan attachments or fail the transaction. |
+| D22 | Announcement fan-out | Announcement distribution to in-scope students is a fan-out seam (`announcements.fanout.ts`) that is synchronous + idempotent (pre-check then `createMany`) so a stale/stale scope never distrusts the authoritative answer. |
+| D23 | Shared type collisions | The shared barrel ships exactly one canonical type per domain concept: M9's dashboard announcement digest is `LatestAnnouncementSummary`, distinct from M13's full `AnnouncementSummary`, avoiding `export` name clashes that `tsc` rejects. |
 
 ## Definitions of Done (per milestone)
 

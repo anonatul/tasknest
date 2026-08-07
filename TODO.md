@@ -12,11 +12,11 @@ Status: `✅ done` · `⬜ pending` · `▶ in progress`
 | M6 | Bulk student import (CSV) | ✅ done |
 | M7 | Task management (teacher publish + student state + progress) | ✅ done |
 | M8 | Student task surface (list, filters, search, pagination) | ✅ done |
-| M9 | Dashboard & calendar (aggregation) | ⬜ |
-| M10 | Attachments & file storage (Cloudinary) | ⬜ |
+| M9 | Dashboard & calendar (aggregation) | ✅ done |
+| M10 | Attachments & file storage (Cloudinary) | ✅ done |
 | M11 | Notifications: feed, fan-out, devices, FCM | ✅ done |
 | M12 | Reminder scheduler (worker) | ⬜ |
-| M13 | Announcements | ⬜ |
+| M13 | Announcements | ✅ done |
 | M14 | Admin analytics | ⬜ |
 | M15 | Mobile foundation (Expo shell, theme, API layer) | ✅ done |
 | M16 | Mobile auth & onboarding | ⬜ |
