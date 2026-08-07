@@ -10,6 +10,10 @@ const app = buildApp();
 
 beforeEach(async () => {
   resetRateLimitBuckets();
+  await prisma.taskAttachment.deleteMany();
+  await prisma.taskState.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.task.deleteMany();
   await prisma.refreshToken.deleteMany();
   await prisma.user.deleteMany();
 });

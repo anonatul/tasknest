@@ -3,8 +3,10 @@
 
 import type { Priority, TaskStatus, TaskType } from './enums';
 
-// Announcement digest surfaced on the dashboard (title/createdAt).
-export interface AnnouncementSummary {
+// Announcement digest surfaced on the dashboard (title/createdAt). Distinct
+// from the full `AnnouncementSummary` (M13/announcements.ts) to keep the
+// shared barrel unambiguous.
+export interface LatestAnnouncementSummary {
   id: string;
   title: string;
   body: string | null;
@@ -26,7 +28,7 @@ export interface DashboardSummary {
   overdue: number;
   upcoming: number;
   unread: number;
-  latestAnnouncement: AnnouncementSummary | null;
+  latestAnnouncement: LatestAnnouncementSummary | null;
 }
 
 // GET /calendar — a single in-scope OPEN task that falls within the requested

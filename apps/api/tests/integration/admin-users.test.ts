@@ -68,6 +68,12 @@ async function nonAdminToken(role: 'TEACHER' | 'STUDENT'): Promise<string> {
 beforeEach(async () => {
   resetRateLimitBuckets();
   await prisma.auditLog.deleteMany();
+  await prisma.taskAttachment.deleteMany();
+  await prisma.taskState.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.task.deleteMany();
+  await prisma.announcement.deleteMany();
+  await prisma.deviceToken.deleteMany();
   await prisma.enrollment.deleteMany();
   await prisma.subject.deleteMany();
   await prisma.division.deleteMany();

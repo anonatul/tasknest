@@ -14,7 +14,7 @@
 //   5. latest announcement    → 1 findFirst
 // Total: a fixed 7 queries regardless of task count.
 
-import type { AnnouncementSummary, CalendarResult, DashboardSummary } from '@tasknest/shared';
+import type { CalendarResult, DashboardSummary, LatestAnnouncementSummary } from '@tasknest/shared';
 
 import { prisma } from '../../shared/db';
 import { scopeOf } from '../../shared/prisma/extensions';
@@ -34,7 +34,7 @@ function todayBoundaries(): { start: Date; end: Date; next7End: Date } {
 // Latest announcement visible to the student: same session as their active
 // enrollment, either broadcast (division/subject null) or matching their
 // division and enrolled program+semester subject.
-async function latestAnnouncementOf(studentId: string): Promise<AnnouncementSummary | null> {
+async function latestAnnouncementOf(studentId: string): Promise<LatestAnnouncementSummary | null> {
   const enrollment = await prisma.enrollment.findFirst({
     where: { studentId, isActive: true },
     select: { sessionId: true, programId: true, semesterId: true, divisionId: true },
