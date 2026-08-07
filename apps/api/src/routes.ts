@@ -13,6 +13,7 @@ import { programsRouter } from './modules/programs/programs.routes';
 import { semestersRouter } from './modules/semesters/semesters.routes';
 import { subjectsRouter } from './modules/subjects/subjects.routes';
 import { teacherSubjectsRouter } from './modules/teacher-subjects/teacher-subjects.routes';
+import { studentsImportRouter } from './modules/students/students.import.routes';
 
 export const v1Router = Router();
 
@@ -39,3 +40,7 @@ v1Router.use(adminMasterDataBase, authenticate(), requireRole('ADMIN'), enrollme
 
 // M7 — task management (teacher publish + student state).
 v1Router.use('/tasks', tasksRouter);
+
+// ── M6 — bulk student CSV import (docs/API.md §6) ─────────────────────────
+// Appended block: do not reorder or edit anything above.
+v1Router.use('/admin', authenticate(), requireRole('ADMIN'), studentsImportRouter);
