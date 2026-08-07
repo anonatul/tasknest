@@ -13,3 +13,4 @@ export * from './api/dashboard';
 export * from './api/announcements';
 export * from './api/attachments';
 export * from './api/analytics';
+export * from './api/me';
