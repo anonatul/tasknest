@@ -15,9 +15,9 @@ Status: `✅ done` · `⬜ pending` · `▶ in progress`
 | M9 | Dashboard & calendar (aggregation) | ✅ done |
 | M10 | Attachments & file storage (Cloudinary) | ✅ done |
 | M11 | Notifications: feed, fan-out, devices, FCM | ✅ done |
-| M12 | Reminder scheduler (worker) | ⬜ |
+| M12 | Reminder scheduler (worker) | ✅ done |
 | M13 | Announcements | ✅ done |
-| M14 | Admin analytics | ⬜ |
+| M14 | Admin analytics | ✅ done |
 | M15 | Mobile foundation (Expo shell, theme, API layer) | ✅ done |
 | M16 | Mobile auth & onboarding | ⬜ |
 | M17 | Mobile student surface (tasks, dashboard, calendar) | ⬜ |

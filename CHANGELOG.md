@@ -2,6 +2,24 @@
 
 All notable changes to TaskNest are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioned per milestone.
 
+## [Unreleased] — Milestones 12, 14 (parallel wave 4)
+
+Two parallel workstream agents (M12, M14) in dedicated clones/branches, integrated sequentially (process ADR D16).
+
+### Added — Milestone 12 (Reminder scheduler worker)
+- Worker `apps/api/workers/scheduler.worker.ts` + pure planner `packages/shared/src/jobs/reminderScheduler.ts`: fires T-3d / T-1d / due-today reminders exactly once for each open in-scope task.
+- Exactly-once = advisory lock (schedules) + idempotent Notification create (`type: REMINDER`, `entityType: TaskReminder`, bucket-encoded `entityId` `${taskId}:T3|T1|T0`).
+- DB lock helper `apps/api/src/shared/jobs/dbLock.ts` pins a `connection_limit=1` client (advisory locks are session-scoped); `--once`/`RUN_ONCE=1` one-shot mode; graceful SIGTERM/SIGINT exit.
+- Pure clock-freeze planner (injectable `now`), `SCHEDULER_INTERVAL_MS` env; npm scripts `worker` / `worker:once`.
+
+### Added — Milestone 14 (Admin analytics)
+- ADMIN-only aggregate endpoints under `/analytics` (`authenticate()` + `requireRole('ADMIN')` inside the router; TEACHER/STUDENT → 403, unauth → 401).
+- `GET /analytics` (summary), `/analytics/summary` (totals + tasksByStatus), `/analytics/tasks/by-type` (zero-filled all 10 types), `/analytics/tasks/by-subject` (volume + completion), `/analytics/completion` — all Prisma `count`/`groupBy` aggregates (no row loading, <500 ms asserted).
+- Contracts in `packages/shared/src/api/analytics.ts` (reserved stub filled).
+
+### Changed
+- ADRs D24–D26 appended.
+
 ## [Unreleased] — Milestones 9, 13, 10 (parallel wave 3)
 
 Three parallel workstream agents (M9, M13, M10) in dedicated clones/branches, integrated sequentially (process ADR D16), with cross-cutting seams (attachment purge) wired at integration.

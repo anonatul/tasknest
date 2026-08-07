@@ -43,6 +43,9 @@ See `docs/TaskNest-PRD.md` for product, `docs/ARCHITECTURE.md` for system design
 | D21 | Attachment purge seam | Task hard-delete owns lifecycle: `attachmentsService.purgeTaskAttachments(taskId)` (storage destroy + DB row delete) is wired into `tasks.service.ts remove()` by the integrator so deleting a task can never orphan attachments or fail the transaction. |
 | D22 | Announcement fan-out | Announcement distribution to in-scope students is a fan-out seam (`announcements.fanout.ts`) that is synchronous + idempotent (pre-check then `createMany`) so a stale/stale scope never distrusts the authoritative answer. |
 | D23 | Shared type collisions | The shared barrel ships exactly one canonical type per domain concept: M9's dashboard announcement digest is `LatestAnnouncementSummary`, distinct from M13's full `AnnouncementSummary`, avoiding `export` name clashes that `tsc` rejects. |
+| D24 | Reminder exactly-once | Reminder dispatch is exactly-once via two layers: a Postgres advisory lock (`pg_try_advisory_lock` on a `connection_limit=1`-pinned client, since advisory locks are session-scoped) serializes concurrent workers, and the Notification `(type, entityType, entityId)` pre-check+diff makes re-runs idempotent. Only the single current bucket (T-3/T-1/T-0) ever fires; past windows never retro-fire. |
+| D25 | Scheduler purity | `packages/shared/src/jobs/reminderScheduler.ts` is a pure, dependency-free clock-freeze planner (`now` injected); all I/O (lock, dispatch, interval, signals) lives in the `apps/api/workers/scheduler.worker.ts` entrypoint. |
+| D26 | Analytics read-only | M14 analytics are read-only Prisma `count`/`groupBy` aggregates (no row loading, `<500 ms` asserted); ADMIN middleware applied inside the module router so no routes.ts guard is required. |
 
 ## Definitions of Done (per milestone)
 
