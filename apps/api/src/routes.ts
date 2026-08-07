@@ -51,3 +51,8 @@ v1Router.use('/admin', authenticate(), requireRole('ADMIN'), studentsImportRoute
 // Already-authenticated routers; each applies `authenticate()` internally.
 v1Router.use('/notifications', notificationsRouter);
 v1Router.use('/devices', devicesRouter);
+
+// M13 — announcements (docs/API.md §6). Read-only feed for any authenticated
+// user (scoped per-role); POST is TEACHER-only and fans out ANNOUNCEMENT rows.
+import { announcementsRouter } from './modules/announcements/announcements.routes';
+v1Router.use('/announcements', announcementsRouter);
