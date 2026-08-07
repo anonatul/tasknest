@@ -9,3 +9,6 @@ export * from './api/tasks';
 export * from './api/student-import';
 export * from './api/task-queries';
 export * from './api/notifications';
+export * from './api/dashboard';
+export * from './api/announcements';
+export * from './api/attachments';
