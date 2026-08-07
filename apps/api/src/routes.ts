@@ -19,6 +19,7 @@ import { devicesRouter } from './modules/devices/devices.routes';
 import { dashboardRouter, calendarRouter } from './modules/dashboard/dashboard.routes';
 import { announcementsRouter } from './modules/announcements/announcements.routes';
 import { attachmentsRouter } from './modules/attachments/attachments.routes';
+import { analyticsRouter } from './modules/analytics/analytics.routes';
 
 export const v1Router = Router();
 
@@ -68,3 +69,8 @@ v1Router.use('/announcements', announcementsRouter);
 // Mounted at /tasks but only matches the `/tasks/:id/attachments[...]` sub-path
 // routes (POST/GET) and DELETE; the module applies `authenticate()` internally.
 v1Router.use('/tasks', attachmentsRouter);
+
+// ── M14: Admin analytics (docs/ROADMAP.md M14) ──────────────────────────────
+// Appended block: do not reorder or edit anything above. ADMIN-only aggregate
+// queries; the module applies `authenticate()` + `requireRole('ADMIN')` inside.
+v1Router.use('/analytics', analyticsRouter);
