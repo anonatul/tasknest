@@ -19,9 +19,9 @@ Status: `✅ done` · `⬜ pending` · `▶ in progress`
 | M13 | Announcements | ✅ done |
 | M14 | Admin analytics | ✅ done |
 | M15 | Mobile foundation (Expo shell, theme, API layer) | ✅ done |
-| M16 | Mobile auth & onboarding | ⬜ |
-| M17 | Mobile student surface (tasks, dashboard, calendar) | ⬜ |
-| M18 | Mobile teacher surface (publish, attach, progress) | ⬜ |
+| M16 | Mobile auth & onboarding | ✅ done |
+| M17 | Mobile student surface (tasks, dashboard, calendar) | ✅ done |
+| M18 | Mobile teacher surface (publish, attach, progress) | ✅ done |
 | M19 | Mobile notifications & push | ⬜ |
 | M20 | Hardening & production deploy | ⬜ |
 

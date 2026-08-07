@@ -46,6 +46,9 @@ See `docs/TaskNest-PRD.md` for product, `docs/ARCHITECTURE.md` for system design
 | D24 | Reminder exactly-once | Reminder dispatch is exactly-once via two layers: a Postgres advisory lock (`pg_try_advisory_lock` on a `connection_limit=1`-pinned client, since advisory locks are session-scoped) serializes concurrent workers, and the Notification `(type, entityType, entityId)` pre-check+diff makes re-runs idempotent. Only the single current bucket (T-3/T-1/T-0) ever fires; past windows never retro-fire. |
 | D25 | Scheduler purity | `packages/shared/src/jobs/reminderScheduler.ts` is a pure, dependency-free clock-freeze planner (`now` injected); all I/O (lock, dispatch, interval, signals) lives in the `apps/api/workers/scheduler.worker.ts` entrypoint. |
 | D26 | Analytics read-only | M14 analytics are read-only Prisma `count`/`groupBy` aggregates (no row loading, `<500 ms` asserted); ADMIN middleware applied inside the module router so no routes.ts guard is required. |
+| D27 | Teacher subjects seam | The teacher's task-publish form prefills from `GET /me/subjects` (TEACHER-only; the teacher's assigned subjects for the *current* session; `{id,name,code}[]`), closing the gap left by admin-only `/admin/subjects`. |
+| D28 | Mobile verification | The mobile app has no unit-test harness; milestone DoD for `apps/mobile` is `typecheck` + `expo lint` + `expo export --platform web` (bundles every route). Integrator-owned mobile shell files (`(tabs)/_layout`, `(app)/_layout`, `services/http|schemas|auth`, `store/auth`) are never touched by workstream agents — they report a diff instead. |
+| D29 | Optimistic client cache | Mobile mutations (student status advance, teacher close/delete, publish rollback) write the React Query cache optimistically with rollback-on-error; server truth is re-established via cache invalidation, never by full-screen reloads. |
 
 ## Definitions of Done (per milestone)
 

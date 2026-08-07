@@ -2,6 +2,33 @@
 
 All notable changes to TaskNest are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioned per milestone.
 
+## [Unreleased] — Milestones 16, 17, 18 (mobile surface waves)
+
+Sequential mobile workstreams in dedicated clones/branches (M16 → M17 → M18), integrated per ADR D16. Mobile has no test harness; verification is typecheck + lint + `expo export --platform web` bundle.
+
+### Added — Milestone 16 (Mobile auth & onboarding)
+- Forced password-change flow: `app/(auth)/change-password.tsx` (current/new/confirm, client validation mirroring the API policy), `changePassword()` service → `POST /auth/change-password`, then clears the session and routes to login with a "password changed — sign in again" banner (server revokes all tokens on change; no dead-end).
+- Silent refresh confirmed/completed in `src/services/http.ts` (401 → refresh → retry-once; excludes `/auth/login`, `/auth/refresh`, `/auth/logout`); failed refresh → local sign-out + login.
+- Session hardening: logout clears tokens AND stored user; poor-network errors map to user-actionable messages.
+
+### Added — Milestone 17 (Student task/dashboard/calendar surface)
+- Dashboard (`index.tsx`): real `GET /dashboard` widgets (pending/due-today/overdue/upcoming/unread + latest announcement) with skeleton → data → empty + pull-to-refresh.
+- Tasks (`tasks.tsx`): `GET /tasks` with a `FilterSheet` (status/type/priority/search/sort), infinite paging, skeleton/empty, deep-links to detail.
+- Detail (`task/[id].tsx`): `GET /tasks/:id` (+ embedded attachments), optimistic `POST /tasks/:id/status` advancing NOT_STARTED → IN_PROGRESS → COMPLETED with rollback.
+- Calendar (`calendar.tsx`): `GET /calendar?year=&month=` month grid with deadline markers; tap → task detail.
+- Offline: cached-last-view with `StaleBanner`, refetch on foreground/`online` (react-query), no native deps.
+- `src/services/student.ts` (colocated zod schemas), `src/features/student/*`, `src/components/student/*`.
+
+### Added — Milestone 18 (Teacher publish/attach/progress surface)
+- Manage tab (`manage.tsx`): paged `GET /tasks` with Open/Closed filter, aggregate submissions summary, FAB → publish; rows → progress.
+- Publish (`create-task.tsx`): subject prefilled from the new `GET /me/subjects`, type/priority, due min=now, whole-class switch, attachment queue; optimistic `POST /tasks` with per-file attachment upload + inline rollback (`POST /tasks/:id/attachments`, multipart `file` field).
+- Progress (`task-progress/[id].tsx`): `GET /tasks/:id` aggregate + `GET /tasks/:id/progress` per-student rows; Close (`POST /tasks/:id/close`) and Delete (`DELETE /tasks/:id`) behind a `ConfirmDialog` (delete requires typing the title); optimistic with rollback.
+- `expo-document-picker ~57.0.1`; picker enforces the PDF/PNG/JPEG/DOCX/PPTX whitelist and 5-file / 20 MB caps (added UploadPicker pre-validation).
+
+### Changed
+- Added **`GET /me/subjects`** (TEACHER) returning `{id,name,code}[]` for the current session — integration seam for the teacher publish prefill (contract `MeSubjectSummary`, new module `packages/shared/src/api/me.ts`, tests `tests/integration/me.test.ts`).
+- ADRs D27–D29 appended.
+
 ## [Unreleased] — Milestones 12, 14 (parallel wave 4)
 
 Two parallel workstream agents (M12, M14) in dedicated clones/branches, integrated sequentially (process ADR D16).
