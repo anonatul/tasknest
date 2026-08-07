@@ -13,11 +13,12 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
-    "@tasknest/shared": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
+    "@tasknest/shared": "workspace:*",
     "axios": "^1.19.0",
     "expo": "~57.0.11",
     "expo-constants": "~57.0.9",
+    "expo-document-picker": "~57.0.1",
     "expo-font": "~57.0.1",
     "expo-linking": "~57.0.5",
     "expo-router": "~57.0.11",
