@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "worker": "tsx workers/scheduler.worker.ts",
+    "worker:once": "tsx workers/scheduler.worker.ts --once",
     "build": "tsup",
     "start": "node dist/server.js",
     "lint": "eslint .",
