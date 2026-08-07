@@ -36,6 +36,9 @@ See `docs/TaskNest-PRD.md` for product, `docs/ARCHITECTURE.md` for system design
 | D14 | Task audit actions | Shared `writeAudit`'s action union can't express task-domain actions (STATUS/CLOSE). M7 uses a module-local writer (`tasks/tasks.audit.ts`) with an identical row shape. Consolidate into `shared/audit.ts` when the union grows (M11). |
 | D15 | M15 required changes | Mobile foundation avoided suite-required changes: D11 resolved via Metro workspace resolution of `@tasknest/shared` (source); NativeWind/ tailwind deferred (Paper + design tokens only, per MOBILE.md fallback); EAS/APK deferred to M20. |
 | D16 | Multi-workstream integration | Parallel milestone agents work in dedicated local clones on per-milestone branches; shared surface (`shared/index.ts` contract registration, route mounts, DB, docs) is owned by the integrator, who merges branches sequentially, resolves `routes.ts` conflates, and runs the full suite against an isolated `tasknest_ci` database. |
+| D17 | Task fan-out seam | Cross-module fan-out to in-scope students is a published seam (`shared/queues/notifier.ts`) wired into `tasks.service.ts` by the integrator (fire-and-forget with error logging so a notifier failure never fails publish). |
+| D18 | FCM deployment | No Firebase creds in repo. `createFcmTransport(env)` returns a `NoopFcmTransport` until `FCM_SERVICE_ACCOUNT` + `FCM_PROJECT_ID` are set; the real transport (admin SDK via computed dynamic import) ships behind the interface and activates when credentialed. |
+| D19 | Import semantics | CSV student import uses email-or-registrationNumber **first-wins** idempotency, a single shared temporary argon2 hash (first-login change), and batch `createMany` for <5 s 2k-row throughput. |
 
 ## Definitions of Done (per milestone)
 

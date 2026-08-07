@@ -2,6 +2,32 @@
 
 All notable changes to TaskNest are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioned per milestone.
 
+## [Unreleased] — Milestones 6, 8, 11 (parallel wave 2)
+
+Three parallel workstream agents (M6, M8, M11) in dedicated clones/branches, integrated sequentially (process ADR D16).
+
+### Added — Milestone 6 (Bulk student import)
+- `POST /admin/students/import` (ADMIN, multipart CSV ≤4 MB) → `201 { created, failed, failures[] }` with exact per-row reasons (duplicate email/reg, invalid program/semester/division/department/format) without aborting the batch.
+- Resolution by codes/names (program→code, semester→program+number, division→semester+label, session→name/current); enrollments created against the current session. Email-or-registration **first-wins** re-import idempotency.
+- Batch inserts (createMany) + one shared temporary argon2 hash for the batch (forces first-login change). 200 rows ≈ 366 ms.
+- Dependency-free RFC-4180 CSV parser (`shared/utils/csv.ts`), `multer` added for multipart.
+- Contracts in `packages/shared/src/api/student-import.ts`.
+
+### Added — Milestone 8 (Student task surface)
+- `GET /tasks` extended filters: `status`, `type`, `priority`, `subjectId`, `from`/`to` (inclusive dueAt bounds), `search`/`q` (case-insensitive ILIKE), `sort` whitelist (`dueAt|priority|createdAt` × asc/desc). Invalid params → 400. Pagination meta `{ page, limit, total }` reflects the filtered set.
+- Filters applied as `{ AND: [roleBase, filters] }` so a student cannot leak closed/out-of-reach tasks. Teacher authored-only behavior preserved.
+- Contracts in `packages/shared/src/api/task-queries.ts`.
+
+### Added — Milestone 11 (Notifications, devices, fan-out)
+- `GET /notifications` (unreadOnly/page/limit, `meta.unread`), `PATCH /notifications/:id/read` (idempotent, 404 hides foreign rows), `POST /notifications/read-all`.
+- `POST /devices` (register/repoint by `fcmToken`, no dup rows, multiple devices), `DELETE /devices/:tokenId` (owner-only).
+- Fan-out seam `shared/queues/notifier.ts`: `notifyTaskAssigned` / `notifyTaskDeadlineChanged` — in-scope cohort from reverse of M5 `scopeOf`, idempotent (createMany diff), fire-and-forget (<300 ms). **Wired** into task create (TASK_ASSIGNED) and deadline change (DEADLINE_UPDATED) in `tasks.service.ts` during integration.
+- FCM transport `shared/fcm/fcm.ts`: interface + factory returning `NoopFcmTransport` until `FCM_SERVICE_ACCOUNT`/`FCM_PROJECT_ID` are set (real Firebase push documented as deployable-when-credentialed).
+- Contracts in `packages/shared/src/api/notifications.ts`.
+
+### Changed
+- ADRs D17–D19 appended.
+
 ## [Unreleased] — Milestones 5, 7, 15 (parallel wave)
 
 Delivered as a parallel workstream wave: three agents worked in dedicated local clones on per-milestone branches (M5, M7, M15), integrated sequentially on `main` (process ADR D16).

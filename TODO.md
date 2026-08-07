@@ -9,12 +9,12 @@ Status: `✅ done` · `⬜ pending` · `▶ in progress`
 | M3 | Auth foundation (JWT, RBAC middleware, argon2, rate limits) | ✅ done |
 | M4 | Identity: users/students/teachers, admin management, audit | ✅ done |
 | M5 | Academic master data + scope engine (programs, semesters, sessions, enrollments) | ✅ done |
-| M6 | Bulk student import (CSV) | ⬜ |
+| M6 | Bulk student import (CSV) | ✅ done |
 | M7 | Task management (teacher publish + student state + progress) | ✅ done |
-| M8 | Student task surface (list, filters, search, pagination) | ⬜ |
+| M8 | Student task surface (list, filters, search, pagination) | ✅ done |
 | M9 | Dashboard & calendar (aggregation) | ⬜ |
 | M10 | Attachments & file storage (Cloudinary) | ⬜ |
-| M11 | Notifications: feed, fan-out, devices, FCM | ⬜ |
+| M11 | Notifications: feed, fan-out, devices, FCM | ✅ done |
 | M12 | Reminder scheduler (worker) | ⬜ |
 | M13 | Announcements | ⬜ |
 | M14 | Admin analytics | ⬜ |
