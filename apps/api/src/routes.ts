@@ -51,3 +51,9 @@ v1Router.use('/admin', authenticate(), requireRole('ADMIN'), studentsImportRoute
 // Already-authenticated routers; each applies `authenticate()` internally.
 v1Router.use('/notifications', notificationsRouter);
 v1Router.use('/devices', devicesRouter);
+
+// ── M10: Attachments & file storage (docs/API.md §5) ────────────────────────
+// Mounted at /tasks but only matches the `/tasks/:id/attachments[...]` sub-path
+// routes (POST/GET) and DELETE; the module applies `authenticate()` internally.
+import { attachmentsRouter } from './modules/attachments/attachments.routes';
+v1Router.use('/tasks', attachmentsRouter);
