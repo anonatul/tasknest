@@ -16,6 +16,7 @@ import { teacherSubjectsRouter } from './modules/teacher-subjects/teacher-subjec
 import { studentsImportRouter } from './modules/students/students.import.routes';
 import { notificationsRouter } from './modules/notifications/notifications.routes';
 import { devicesRouter } from './modules/devices/devices.routes';
+import { dashboardRouter, calendarRouter } from './modules/dashboard/dashboard.routes';
 
 export const v1Router = Router();
 
@@ -51,3 +52,8 @@ v1Router.use('/admin', authenticate(), requireRole('ADMIN'), studentsImportRoute
 // Already-authenticated routers; each applies `authenticate()` internally.
 v1Router.use('/notifications', notificationsRouter);
 v1Router.use('/devices', devicesRouter);
+
+// ── M9: Dashboard & calendar — student aggregation (docs/API.md §5) ────────
+// Appended block: do not reorder or edit anything above.
+v1Router.use('/dashboard', dashboardRouter);
+v1Router.use('/calendar', calendarRouter);
