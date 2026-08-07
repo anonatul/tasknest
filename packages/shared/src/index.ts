@@ -12,3 +12,4 @@ export * from './api/notifications';
 export * from './api/dashboard';
 export * from './api/announcements';
 export * from './api/attachments';
+export * from './api/analytics';
