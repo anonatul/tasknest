@@ -2,7 +2,13 @@ import type { AuthUser } from '@tasknest/shared';
 import { create } from 'zustand';
 
 import { userSchema } from '@/services/schemas';
-import { clearTokens, getAccessToken, getStoredUser, setStoredUser } from '@/services/tokens';
+import {
+  clearStoredUser,
+  clearTokens,
+  getAccessToken,
+  getStoredUser,
+  setStoredUser,
+} from '@/services/tokens';
 
 export type AuthStatus = 'bootstrapping' | 'signedOut' | 'signedIn';
 
@@ -46,7 +52,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
   },
 
   signOut: async () => {
-    await clearTokens();
+    await Promise.all([clearTokens(), clearStoredUser()]);
     set({ status: 'signedOut', user: null });
   },
 }));

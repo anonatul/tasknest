@@ -38,3 +38,7 @@ export async function setStoredUser(userJson: string): Promise<void> {
 export async function getStoredUser(): Promise<string | null> {
   return SecureStore.getItemAsync(SECURE_STORE_KEYS.user);
 }
+
+export async function clearStoredUser(): Promise<void> {
+  await SecureStore.deleteItemAsync(SECURE_STORE_KEYS.user);
+}

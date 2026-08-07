@@ -153,7 +153,11 @@ async function tryRefresh(): Promise<string | null> {
 
 async function handleUnauthorized(error: AxiosError): Promise<AxiosResponse<unknown>> {
   const config = error.config;
-  const isPublicRequest = config?._skipAuth === true || config?.url?.startsWith('/auth/login');
+  const isPublicRequest =
+    config?._skipAuth === true ||
+    config?.url?.startsWith('/auth/login') ||
+    config?.url?.startsWith('/auth/refresh') ||
+    config?.url?.startsWith('/auth/logout');
 
   if (config && !config._retriedAuth && !isPublicRequest) {
     const refreshed = await tryRefresh();
