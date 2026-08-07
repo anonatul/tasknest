@@ -14,6 +14,13 @@ export interface LoginInput {
   password: string;
 }
 
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export const LOGIN_ROUTE_NOTICE_PASSWORD_UPDATED = 'password-updated';
+
 export async function login(input: LoginInput): Promise<LoginResponse> {
   const response = await httpClient.post('/auth/login', input);
   const session = parseEnvelopeData(response.data, loginResponseSchema);
@@ -21,6 +28,15 @@ export async function login(input: LoginInput): Promise<LoginResponse> {
   await useAuthStore.getState().signIn(session.user);
   router.replace(ROUTES.dashboard);
   return session;
+}
+
+export async function changePassword(input: ChangePasswordInput): Promise<void> {
+  await httpClient.post('/auth/change-password', input);
+  await useAuthStore.getState().signOut();
+  router.replace({
+    pathname: ROUTES.login,
+    params: { notice: LOGIN_ROUTE_NOTICE_PASSWORD_UPDATED },
+  });
 }
 
 export async function logout(): Promise<void> {

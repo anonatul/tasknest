@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
@@ -9,10 +9,17 @@ import { AppButton } from '@/components/ui/AppButton';
 import { AppTextInput } from '@/components/ui/AppTextInput';
 import { ROUTES } from '@/constants/routes';
 import { useTokens } from '@/lib/theme/theme';
-import { apiErrorMessage, isPasswordChangeRequiredError, login } from '@/services/auth';
+import {
+  LOGIN_ROUTE_NOTICE_PASSWORD_UPDATED,
+  apiErrorMessage,
+  isPasswordChangeRequiredError,
+  login,
+} from '@/services/auth';
 
 export default function LoginScreen() {
   const tokens = useTokens();
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
+  const passwordUpdated = notice === LOGIN_ROUTE_NOTICE_PASSWORD_UPDATED;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +74,15 @@ export default function LoginScreen() {
             style={{ color: tokens.colors.error }}
           >
             {error}
+          </Text>
+        ) : null}
+        {passwordUpdated ? (
+          <Text
+            variant="bodyMedium"
+            accessibilityRole="alert"
+            style={{ color: tokens.colors.success }}
+          >
+            Password changed. Sign in again with your new password.
           </Text>
         ) : null}
         <AppButton
