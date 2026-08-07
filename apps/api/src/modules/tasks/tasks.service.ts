@@ -16,6 +16,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../../shared/db';
 import { HttpError } from '../../shared/utils/http-error';
 import { writeTaskAudit } from './tasks.audit';
+import { taskFilterWhere, taskOrderBy } from './tasks.queries';
 import type {
   CreateTaskInput,
   TaskListQuery,
@@ -203,12 +204,12 @@ export const tasksService = {
     const page = filters.page;
     const limit = filters.limit;
 
-    let where: Prisma.TaskWhereInput;
+    // Role-scoped base: teacher sees authored tasks; student sees OPEN tasks
+    // within their enrollment scope (session + program/semester + division-null).
+    let base: Prisma.TaskWhereInput;
     if (user.role === 'TEACHER') {
-      where = { teacherId: user.id };
-      if (filters.sessionId !== undefined) where.sessionId = filters.sessionId;
-      if (filters.subjectId !== undefined) where.subjectId = filters.subjectId;
-      if (filters.status !== undefined) where.status = filters.status;
+      base = { teacherId: user.id };
+      if (filters.sessionId !== undefined) base.sessionId = filters.sessionId;
     } else {
       const enrollment = await prisma.enrollment.findFirst({
         where: { studentId: user.id, isActive: true },
@@ -218,7 +219,7 @@ export const tasksService = {
       if (enrollment === null) {
         return { items: [], meta: { page, limit, total: 0 } };
       }
-      where = {
+      base = {
         status: 'OPEN',
         sessionId: enrollment.sessionId,
         subject: { programId: enrollment.programId, semesterId: enrollment.semesterId },
@@ -227,14 +228,18 @@ export const tasksService = {
             ? [{ divisionId: null }]
             : [{ divisionId: null }, { divisionId: enrollment.divisionId }],
       };
-      if (filters.subjectId !== undefined) where.subjectId = filters.subjectId;
     }
+
+    // M8: apply validated filters (status/type/priority/subjectId/from/to/search)
+    // as an intersection with the role-scoped base. This preserves the
+    // student's OPEN-only reachable set: a request for CLOSED yields nothing.
+    const where: Prisma.TaskWhereInput = { AND: [base, taskFilterWhere(filters)] };
 
     const [total, tasks] = await Promise.all([
       prisma.task.count({ where }),
       prisma.task.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: taskOrderBy(filters.sort),
         skip: (page - 1) * limit,
         take: limit,
         select: listTaskSelect,

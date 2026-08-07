@@ -7,6 +7,16 @@ const taskStatusValues = Object.values(TaskStatus) as [TaskStatus, ...TaskStatus
 const studentStatusValues = ['IN_PROGRESS', 'COMPLETED'] as const;
 
 const isoDateTime = z.string().datetime({ offset: true });
+const term = z.string().trim().min(1).max(200);
+
+const sortValues = [
+  'dueAt_asc',
+  'dueAt_desc',
+  'priority_asc',
+  'priority_desc',
+  'createdAt_asc',
+  'createdAt_desc',
+] as const;
 
 export const createTaskSchema = z.object({
   subjectId: z.string().min(1),
@@ -39,8 +49,15 @@ export const taskListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   status: z.enum(taskStatusValues).optional(),
-  sessionId: z.string().min(1).optional(),
+  type: z.enum(taskTypeValues).optional(),
+  priority: z.enum(priorityValues).optional(),
   subjectId: z.string().min(1).optional(),
+  from: isoDateTime.optional(),
+  to: isoDateTime.optional(),
+  search: term.optional(),
+  q: term.optional(),
+  sort: z.enum(sortValues).optional(),
+  sessionId: z.string().min(1).optional(),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
