@@ -20,6 +20,7 @@ import {
   notifyTaskDeadlineChanged,
   notifierLogger,
 } from '../../shared/queues/notifier';
+import { attachmentsService } from '../attachments/attachments.service';
 import { writeTaskAudit } from './tasks.audit';
 import { taskFilterWhere, taskOrderBy } from './tasks.queries';
 import type {
@@ -369,6 +370,13 @@ export const tasksService = {
       throw HttpError.notFound('Task not found');
     }
     assertTaskOwner(task, teacherId);
+
+    // M10 seam: purge remote objects + attachment rows before the cascade
+    // removes the rows (best-effort — a storage failure must not block delete).
+    await attachmentsService.purgeTaskAttachments(taskId).catch((error: unknown) => {
+      notifierLogger.error({ taskId, error }, 'attachment purge failed');
+    });
+
     await prisma.task.delete({ where: { id: taskId } });
     await writeTaskAudit({ actorId: teacherId, action: 'DELETE', entityId: taskId });
   },

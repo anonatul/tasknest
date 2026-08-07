@@ -18,6 +18,7 @@ import { notificationsRouter } from './modules/notifications/notifications.route
 import { devicesRouter } from './modules/devices/devices.routes';
 import { dashboardRouter, calendarRouter } from './modules/dashboard/dashboard.routes';
 import { announcementsRouter } from './modules/announcements/announcements.routes';
+import { attachmentsRouter } from './modules/attachments/attachments.routes';
 
 export const v1Router = Router();
 
@@ -62,3 +63,8 @@ v1Router.use('/calendar', calendarRouter);
 // M13 — announcements (docs/API.md §6). Read-only feed for any authenticated
 // user (scoped per-role); POST is TEACHER-only and fans out ANNOUNCEMENT rows.
 v1Router.use('/announcements', announcementsRouter);
+
+// ── M10: Attachments & file storage (docs/API.md §5) ────────────────────────
+// Mounted at /tasks but only matches the `/tasks/:id/attachments[...]` sub-path
+// routes (POST/GET) and DELETE; the module applies `authenticate()` internally.
+v1Router.use('/tasks', attachmentsRouter);
