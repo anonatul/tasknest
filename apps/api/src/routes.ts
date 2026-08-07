@@ -17,6 +17,7 @@ import { studentsImportRouter } from './modules/students/students.import.routes'
 import { notificationsRouter } from './modules/notifications/notifications.routes';
 import { devicesRouter } from './modules/devices/devices.routes';
 import { dashboardRouter, calendarRouter } from './modules/dashboard/dashboard.routes';
+import { announcementsRouter } from './modules/announcements/announcements.routes';
 
 export const v1Router = Router();
 
@@ -57,3 +58,7 @@ v1Router.use('/devices', devicesRouter);
 // Appended block: do not reorder or edit anything above.
 v1Router.use('/dashboard', dashboardRouter);
 v1Router.use('/calendar', calendarRouter);
+
+// M13 — announcements (docs/API.md §6). Read-only feed for any authenticated
+// user (scoped per-role); POST is TEACHER-only and fans out ANNOUNCEMENT rows.
+v1Router.use('/announcements', announcementsRouter);
