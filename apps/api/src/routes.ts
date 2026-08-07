@@ -14,6 +14,8 @@ import { semestersRouter } from './modules/semesters/semesters.routes';
 import { subjectsRouter } from './modules/subjects/subjects.routes';
 import { teacherSubjectsRouter } from './modules/teacher-subjects/teacher-subjects.routes';
 import { studentsImportRouter } from './modules/students/students.import.routes';
+import { notificationsRouter } from './modules/notifications/notifications.routes';
+import { devicesRouter } from './modules/devices/devices.routes';
 
 export const v1Router = Router();
 
@@ -44,3 +46,8 @@ v1Router.use('/tasks', tasksRouter);
 // ── M6 — bulk student CSV import (docs/API.md §6) ─────────────────────────
 // Appended block: do not reorder or edit anything above.
 v1Router.use('/admin', authenticate(), requireRole('ADMIN'), studentsImportRouter);
+
+// ── M11: Notifications feed + device registration (docs/API.md §7–8) ───────
+// Already-authenticated routers; each applies `authenticate()` internally.
+v1Router.use('/notifications', notificationsRouter);
+v1Router.use('/devices', devicesRouter);

@@ -15,6 +15,11 @@ import { Prisma } from '@prisma/client';
 
 import { prisma } from '../../shared/db';
 import { HttpError } from '../../shared/utils/http-error';
+import {
+  notifyTaskAssigned,
+  notifyTaskDeadlineChanged,
+  notifierLogger,
+} from '../../shared/queues/notifier';
 import { writeTaskAudit } from './tasks.audit';
 import { taskFilterWhere, taskOrderBy } from './tasks.queries';
 import type {
@@ -290,6 +295,12 @@ export const tasksService = {
     });
 
     await writeTaskAudit({ actorId: teacherId, action: 'CREATE', entityId: task.id });
+
+    // M11 seam: fan out TASK_ASSIGNED to in-scope students (fire-and-forget).
+    // A notifier failure must never fail the publish itself.
+    void notifyTaskAssigned(task.id).catch((error: unknown) => {
+      notifierLogger.error({ taskId: task.id, error }, 'task fan-out failed');
+    });
     return toTaskPayload(task);
   },
 
@@ -338,6 +349,13 @@ export const tasksService = {
     });
 
     await writeTaskAudit({ actorId: teacherId, action: 'UPDATE', entityId: taskId });
+
+    // M11 seam: notify the affected cohort when the deadline moves.
+    if (input.dueAt !== undefined) {
+      void notifyTaskDeadlineChanged(taskId).catch((error: unknown) => {
+        notifierLogger.error({ taskId, error }, 'deadline fan-out failed');
+      });
+    }
     return toTaskPayload(updated);
   },
 
